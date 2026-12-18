@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Job Application</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="form-page">
+
+<div class="form-container">
+
+    <h1>Edit Job Application</h1>
+    <p>Update your job application details.</p>
+
+    <form method="POST">
+
+        <label>Company Name</label>
+        <input type="text" name="company_name"
+               value="{{ application['company_name'] }}" required>
+
+        <label>Job Role</label>
+        <input type="text" name="job_role"
+               value="{{ application['job_role'] }}" required>
+
+        <label>Location</label>
+        <input type="text" name="location"
+               value="{{ application['location'] or '' }}">
+
+        <label>Job Type</label>
+        <select name="job_type" required>
+            <option value="Full-time"
+                {% if application['job_type'] == 'Full-time' %}selected{% endif %}>
+                Full-time
+            </option>
+
+            <option value="Internship"
+                {% if application['job_type'] == 'Internship' %}selected{% endif %}>
+                Internship
+            </option>
+
+            <option value="Part-time"
+                {% if application['job_type'] == 'Part-time' %}selected{% endif %}>
+                Part-time
+            </option>
+        </select>
+
+        <label>Applied Date</label>
+        <input type="date" name="applied_date"
+               value="{{ application['applied_date'] or '' }}" required>
+
+        <label>Job URL</label>
+        <input type="url" name="job_url"
+               value="{{ application['job_url'] or '' }}">
+
+        <label>Application Status</label>
+        <select name="status" required>
+            <option value="Applied"
+                {% if application['status'] == 'Applied' %}selected{% endif %}>
+                Applied
+            </option>
+
+            <option value="Interview"
+                {% if application['status'] == 'Interview' %}selected{% endif %}>
+                Interview
+            </option>
+
+            <option value="Selected"
+                {% if application['status'] == 'Selected' %}selected{% endif %}>
+                Selected
+            </option>
+
+            <option value="Rejected"
+                {% if application['status'] == 'Rejected' %}selected{% endif %}>
+                Rejected
+            </option>
+        </select>
+
+        <label>Job Description / Notes</label>
+        <textarea name="description" rows="4">{{ application['description'] or '' }}</textarea>
+
+        <button type="submit">Update Application</button>
+
+        <a href="/dashboard" class="cancel-link">Cancel</a>
+
+    </form>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Interview - Smart Job Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="form-page">
+
+    <div class="form-container">
+
+        <h1>Schedule Interview</h1>
+        <p>Add your upcoming job interview details.</p>
+
+        <form method="POST" action="/add-interview">
+
+            <label for="application_id">Select Job Application</label>
+            <select name="application_id" id="application_id" required>
+                <option value="">Select Company / Job Role</option>
+
+                {% for job in applications %}
+                <option value="{{ job['id'] }}">
+                    {{ job['company_name'] }} - {{ job['job_role'] }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label for="interview_date">Interview Date</label>
+            <input type="date"
+                   name="interview_date"
+                   id="interview_date"
+                   required>
+
+            <label for="interview_time">Interview Time</label>
+            <input type="time"
+                   name="interview_time"
+                   id="interview_time">
+
+            <label for="interview_type">Interview Type</label>
+            <select name="interview_type" id="interview_type" required>
+                <option value="">Select Interview Type</option>
+                <option value="Online">Online</option>
+                <option value="Offline">Offline</option>
+                <option value="Phone">Phone</option>
+            </select>
+
+            <label for="notes">Interview Notes</label>
+            <textarea name="notes"
+                      id="notes"
+                      rows="5"
+                      placeholder="Enter interview preparation notes..."></textarea>
+
+            <button type="submit">Save Interview</button>
+
+        </form>
+
+        <a href="/dashboard" class="cancel-link">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

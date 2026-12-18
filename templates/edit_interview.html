@@ -1,0 +1,58 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Interview - Smart Job Tracker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="form-page">
+    <div class="form-container">
+
+        <h1>Edit Interview</h1>
+        <p>Update your interview details below.</p>
+
+        <form method="POST">
+
+            <label>Select Job Application</label>
+            <select name="application_id" required>
+                {% for job in applications %}
+                <option value="{{ job['id'] }}"
+                    {% if job['id'] == interview['application_id'] %}selected{% endif %}>
+                    {{ job['company_name'] }} - {{ job['job_role'] }}
+                </option>
+                {% endfor %}
+            </select>
+
+            <label>Interview Date</label>
+            <input type="date" name="interview_date"
+                   value="{{ interview['interview_date'] }}" required>
+
+            <label>Interview Time</label>
+            <input type="time" name="interview_time"
+                   value="{{ interview['interview_time'] }}">
+
+            <label>Interview Type</label>
+            <select name="interview_type">
+                <option value="Online" {% if interview['interview_type'] == 'Online' %}selected{% endif %}>Online</option>
+                <option value="Offline" {% if interview['interview_type'] == 'Offline' %}selected{% endif %}>Offline</option>
+                <option value="Phone" {% if interview['interview_type'] == 'Phone' %}selected{% endif %}>Phone</option>
+            </select>
+
+            <label>Notes</label>
+            <textarea name="notes">{{ interview['notes'] or '' }}</textarea>
+
+            <button type="submit">Update Interview</button>
+
+            <a href="/dashboard" class="cancel-link">Cancel</a>
+
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>

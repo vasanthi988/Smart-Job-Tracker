@@ -1,0 +1,407 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - Smart Job Tracker</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+        <h2>JobTracker</h2>
+
+        <nav>
+            <a href="/dashboard" class="active">Dashboard</a>
+            <a href="#applications">Applications</a>
+            <a href="#interviews">Upcoming Interviews</a>
+            <a href="#past-interviews">Past Interviews</a>
+            <a href="#reports">Reports</a>
+            <a href="/">Back to Home</a>
+            <a href="/logout">Logout</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Dashboard Header -->
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Dashboard</h1>
+                <p>Manage your job applications and interviews.</p>
+            </div>
+
+            <a href="/add-application" class="add-button">
+                + Add Application
+            </a>
+
+        </header>
+
+
+        <!-- Statistics -->
+        <section class="stats-container">
+
+            <div class="stat-card">
+                <h3>Total Applications</h3>
+                <h2>{{ stats['total'] }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Applied</h3>
+                <h2>{{ stats['applied'] }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Interviews</h3>
+                <h2>{{ stats['interviews'] }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Selected</h3>
+                <h2>{{ stats['selected'] }}</h2>
+            </div>
+
+            <div class="stat-card">
+                <h3>Rejected</h3>
+                <h2>{{ stats['rejected'] }}</h2>
+            </div>
+
+        </section>
+
+
+        <!-- Applications Section -->
+        <section class="applications" id="applications">
+
+            <h2>My Job Applications</h2>
+
+            <!-- Search, Filter and Sort -->
+            <div class="filter-container">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    placeholder="Search company or job role..."
+                    oninput="filterApplications()"
+                >
+
+                <select id="statusFilter"
+                        onchange="filterApplications()">
+
+                    <option value="All">All Status</option>
+                    <option value="Applied">Applied</option>
+                    <option value="Interview">Interview</option>
+                    <option value="Selected">Selected</option>
+                    <option value="Rejected">Rejected</option>
+
+                </select>
+
+                <select id="sortFilter"
+                        onchange="sortApplications()">
+
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                    <option value="company">Company A-Z</option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Applications Table -->
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Location</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody id="applicationsTableBody">
+
+                    {% for application in applications %}
+
+                    <tr
+                        data-company="{{ application['company_name']|lower }}"
+                        data-role="{{ application['job_role']|lower }}"
+                        data-status="{{ application['status'] }}"
+                        data-date="{{ application['applied_date'] }}"
+                    >
+
+                        <td>{{ application['company_name'] }}</td>
+
+                        <td>{{ application['job_role'] }}</td>
+
+                        <td>{{ application['location'] }}</td>
+
+                        <td>{{ application['applied_date'] }}</td>
+
+                        <td>
+                            <span class="{{ application['status']|lower }}">
+                                {{ application['status'] }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            <a
+                                href="/edit-application/{{ application['id'] }}"
+                                class="edit-button">
+                                Edit
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="/delete-application/{{ application['id'] }}"
+                                style="display:inline;"
+                                onsubmit="return confirm('Are you sure you want to delete this application?');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="delete-button">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6">No applications added yet.</td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            <p id="noResults" style="display:none;">
+                No matching applications found.
+            </p>
+
+        </section>
+
+
+        <!-- Reports and Charts -->
+        <section class="charts-container" id="reports">
+
+            <div class="chart-card">
+
+                <h2>Application Status Overview</h2>
+
+                <canvas id="statusChart"></canvas>
+
+            </div>
+
+
+            <div class="chart-card">
+
+                <h2>Monthly Applications</h2>
+
+                <canvas id="monthlyChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- Upcoming Interviews -->
+        <section class="applications" id="interviews">
+
+            <h2>Upcoming Interviews</h2>
+
+            {% if scheduled_interviews %}
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Interview Date</th>
+                        <th>Interview Time</th>
+                        <th>Interview Type</th>
+                        <th>Notes</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for interview in scheduled_interviews %}
+
+                    <tr>
+
+                        <td>{{ interview['company_name'] }}</td>
+
+                        <td>{{ interview['job_role'] }}</td>
+
+                        <td>{{ interview['interview_date'] }}</td>
+
+                        <td>{{ interview['interview_time'] }}</td>
+
+                        <td>{{ interview['interview_type'] }}</td>
+
+                        <td>{{ interview['notes'] }}</td>
+
+                        <td>
+
+                            <a
+                                href="/edit-interview/{{ interview['id'] }}"
+                                class="edit-button">
+                                Edit
+                            </a>
+
+                            <form
+                                method="POST"
+                                action="/delete-interview/{{ interview['id'] }}"
+                                style="display:inline;"
+                                onsubmit="return confirm('Are you sure you want to delete this interview?');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="delete-button">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <p>No upcoming interviews scheduled.</p>
+
+            {% endif %}
+
+            <br>
+
+            <a href="/add-interview" class="add-button">
+                + Schedule Interview
+            </a>
+
+        </section>
+
+
+        <!-- Past Interviews -->
+        <section class="applications" id="past-interviews">
+
+            <h2>Past Interviews</h2>
+
+            {% if past_interviews %}
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>Company</th>
+                        <th>Job Role</th>
+                        <th>Interview Date</th>
+                        <th>Interview Time</th>
+                        <th>Interview Type</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for interview in past_interviews %}
+
+                    <tr>
+
+                        <td>{{ interview['company_name'] }}</td>
+
+                        <td>{{ interview['job_role'] }}</td>
+
+                        <td>{{ interview['interview_date'] }}</td>
+
+                        <td>{{ interview['interview_time'] }}</td>
+
+                        <td>{{ interview['interview_type'] }}</td>
+
+                        <td>{{ interview['notes'] }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+            <p>No past interviews found.</p>
+
+            {% endif %}
+
+        </section>
+
+
+        <!-- Footer -->
+        <footer>
+            <p>Smart Job Application Tracker | 2026</p>
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- Chart.js Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+
+<!-- Flask Chart Data -->
+<script id="chart-data" type="application/json">
+{
+    "status": [
+        {{ stats['applied'] }},
+        {{ stats['interviews'] }},
+        {{ stats['selected'] }},
+        {{ stats['rejected'] }}
+    ],
+    "monthlyLabels": {{ monthly_labels | tojson }},
+    "monthlyCounts": {{ monthly_counts | tojson }}
+}
+</script>
+
+
+<!-- Project JavaScript -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
+

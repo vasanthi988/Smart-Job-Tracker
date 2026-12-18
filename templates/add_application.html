@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Job Application</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="form-page">
+
+    <div class="form-container">
+        <h1>Add Job Application</h1>
+        <p>Enter the details of the job you applied for.</p>
+
+        <form method="POST" action="/add-application">
+
+            <label>Company Name</label>
+            <input type="text" name="company_name" placeholder="Enter company name" required>
+
+            <label>Job Role</label>
+            <input type="text" name="job_role" placeholder="Example: Python Developer" required>
+
+            <label>Location</label>
+            <input type="text" name="location" placeholder="Example: Bangalore" required>
+
+            <label>Job Type</label>
+            <select name="job_type" required>
+                <option value="">Select job type</option>
+                <option value="Full-time">Full-time</option>
+                <option value="Internship">Internship</option>
+                <option value="Part-time">Part-time</option>
+            </select>
+
+            <label>Applied Date</label>
+            <input type="date" name="applied_date" required>
+
+            <label>Job URL</label>
+            <input type="url" name="job_url" placeholder="Paste job link">
+
+            <label>Application Status</label>
+            <select name="status" required>
+                <option value="Applied">Applied</option>
+                <option value="Interview">Interview</option>
+                <option value="Selected">Selected</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+
+            <label>Job Description / Notes</label>
+            <textarea name="description" rows="4" placeholder="Enter additional details"></textarea>
+
+            <button type="submit">Save Application</button>
+            <a href="/dashboard" class="cancel-link">Cancel</a>
+
+        </form>
+    </div>
+
+</body>
+</html>
